@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KONTES MOTOR PAKCILL_CRT</title>
+    <style>
+        :root { 
+            --bg-dark: #09090b; 
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --primary: #6366f1; 
+            --accent: #f59e0b; 
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #fafafa;
+            --text-muted: #a1a1aa; /* Warna netral agar tidak mencolok */
+            --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg-dark); 
+            color: var(--text-main); 
+            min-height: 100vh; 
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.1), transparent 70%);
+        }
+        
+        .container { max-width: 768px; margin: 0 auto; padding: 24px 20px; position: relative; z-index: 1; }
+        
+        /* HEADER & STATUS */
+        header { text-align: center; margin-bottom: 32px; }
+        h1 { 
+            font-size: 1.8rem; font-weight: 800; letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 0%, #a1a1aa 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+        
+        .status-container {
+            display: inline-flex; flex-direction: column; align-items: center; gap: 6px;
+            background: var(--card-bg); border: 1px solid var(--glass-border);
+            padding: 10px 20px; border-radius: 16px;
+            backdrop-filter: blur(12px);
+        }
+        
+        .status-row { display: flex; align-items: center; gap: 8px; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; transition: background 0.3s var(--ease-smooth); }
+        .status-dot.active { background: var(--success); box-shadow: 0 0 8px rgba(16, 185, 129, 0.4); }
+        .status-dot.inactive { background: var(--text-muted); opacity: 0.3; }
+        .status-text { font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; color: var(--text-muted); }
+        
+        /* TIMER YANG MENYATU DENGAN TEMA */
+        .timer-display {
+            font-family: 'SF Mono', 'Roboto Mono', monospace; /* Font monospaced agar angka tidak bergeser */
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-main); /* Warna putih terang tapi soft */
+            opacity: 0.9;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+        .timer-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 2px;
+        }
+        
+        /* TABS */
+        .tabs { 
+            display: flex; gap: 8px; margin-bottom: 28px; padding: 4px;
+            background: rgba(0,0,0,0.3); border-radius: 16px; border: 1px solid var(--glass-border);
+        }
+        .tab-btn { 
+            flex: 1; padding: 12px; border: none; border-radius: 12px; 
+            background: transparent; color: var(--text-muted); font-size: 0.9rem; font-weight: 600;
+            cursor: pointer; transition: all 0.3s var(--ease-smooth);
+        }
+        .tab-btn.active { 
+            background: var(--primary); color: white; 
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        
+        /* PANELS */
+        .panel { display: none; animation: slideUp 0.4s var(--ease-smooth); }
+        .panel.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* BATTLE LIST VERTICAL */
+        .battle-list { display: flex; flex-direction: column-reverse; gap: 20px; padding-bottom: 40px; }
+        
+        .card { 
+            background: var(--card-bg); border: 1px solid var(--glass-border); 
+            border-radius: 24px; overflow: hidden; position: relative;
+            backdrop-filter: blur(16px); transition: transform 0.3s var(--ease-smooth), border-color 0.3s;
+        }
+        .card:hover { border-color: rgba(255,255,255,0.15); }
+        
+        .card-img-wrap { width: 100%; height: 220px; overflow: hidden; position: relative; background: #18181b; }
+        .card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease-smooth); }
+        .card:hover .card-img { transform: scale(1.05); }
+        
+        .card-body { padding: 20px; }
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+        .card-title { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+        .card-badge { 
+            font-size: 0.7rem; padding: 4px 10px; border-radius: 99px; font-weight: 700; 
+            text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap;
+        }
+        .badge-live { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); }
+        .badge-end { background: rgba(161, 161, 170, 0.1); color: var(--text-muted); border: 1px solid rgba(161, 161, 170, 0.15); }
+        
+        /* OPTIONS */
+        .option { 
+            background: rgba(0,0,0,0.2); padding: 14px 16px; border-radius: 14px; 
+            margin-bottom: 10px; cursor: pointer; position: relative; overflow: hidden; 
+            border: 1px solid transparent; transition: all 0.25s var(--ease-smooth);
+        }
+        .option:active { transform: scale(0.98); }
+        .option:not(.disabled):hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); }
+        .option.disabled { opacity: 0.6; cursor: not-allowed; }
+        .option.user-voted { border-color: var(--success); background: rgba(16, 185, 129, 0.08); }
+        
+        .opt-row { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 0.95rem; position: relative; z-index: 2; }
+        .progress-track { height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); width: 0%; transition: width 0.8s var(--ease-smooth); }
+        
+        .check-mark { 
+            position: absolute; top: 50%; right: 16px; transform: translateY(-50%) scale(0); 
+            color: var(--success); font-size: 1.3rem; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 3;
+        }
+        .option.user-voted .check-mark { transform: translateY(-50%) scale(1); }
+        
+        /* WINNER DISPLAY IN CARD */
+        .winner-box {
+            margin-top: 16px; padding: 14px; border-radius: 16px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.02));
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            display: flex; align-items: center; gap: 14px;
+        }
+        .w-icon { font-size: 2rem; filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.4)); }
+        .w-info { flex: 1; min-width: 0; }
+        .w-label { font-size: 0.7rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 4px; }
+        .w-name { font-size: 1.1rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .w-count { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+        
+        /* LEADERBOARD */
+        .lb-item { 
+            background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: 18px; 
+            padding: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px;
+            backdrop-filter: blur(12px); transition: transform 0.2s;
+        }
+        .lb-rank { 
+            width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; 
+            justify-content: center; font-weight: 800; font-size: 1rem; flex-shrink: 0; background: rgba(255,255,255,0.05);
+        }
+        .lb-rank.r1 { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .lb-rank.r2 { background: linear-gradient(135deg, #94a3b8, #64748b); color: white; }
+        .lb-rank.r3 { background: linear-gradient(135deg, #b45309, #92400e); color: white; }
+        
+        .lb-thumb { width: 50px; height: 50px; border-radius: 12px; object-fit: cover; flex-shrink: 0; background: #18181b; }
+        .lb-data { flex: 1; min-width: 0; }
+        .lb-title { font-weight: 700; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lb-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lb-score { font-weight: 800; color: var(--accent); font-size: 1.1rem; flex-shrink: 0; }
+        
+        /* ADMIN */
+        .admin-panel { background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: 24px; padding: 24px; backdrop-filter: blur(16px); }
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+        .form-input { 
+            width: 100%; padding: 14px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); 
+            border-radius: 12px; color: white; outline: none; font-size: 0.95rem; transition: border-color 0.2s;
+        }
+        .form-input:focus { border-color: var(--primary); }
+        .btn { 
+            width: 100%; padding: 14px; border: none; border-radius: 12px; font-weight: 700; 
+            cursor: pointer; transition: all 0.2s; font-size: 0.95rem; margin-top: 8px;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.2); }
+        
+        .pin-grid { display: flex; gap: 8px; justify-content: center; margin: 20px 0; }
+        .pin-inp { 
+            width: 44px; height: 52px; text-align: center; font-size: 1.4rem; 
+            background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); 
+            border-radius: 12px; color: white; outline: none;
+        }
+        
+        /* MODALS */
+        .modal-overlay { 
+            position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); 
+            z-index: 1000; display: none; justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-overlay.show { display: flex; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .modal-card { 
+            background: #18181b; border: 1px solid var(--glass-border); border-radius: 28px; 
+            padding: 32px 24px; text-align: center; max-width: 380px; width: 100%;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .modal-icon { font-size: 4rem; margin-bottom: 12px; display: block; }
+        .modal-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.5px; }
+        .modal-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px; }
+        .modal-winner-name { font-size: 2rem; font-weight: 800; color: white; margin: 8px 0; line-height: 1.2; }
+        .modal-winner-score { 
+            display: inline-block; padding: 6px 16px; border-radius: 99px; 
+            background: rgba(16, 185, 129, 0.1); color: var(--success); 
+            font-weight: 700; font-size: 0.9rem; border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        .modal-img { 
+            width: 100px; height: 100px; border-radius: 50%; object-fit: cover; 
+            margin: 0 auto 16px; border: 3px solid var(--accent); display: block;
+        }
+        
+        .btn-close { 
+            margin-top: 24px; padding: 14px; background: rgba(255,255,255,0.1); 
+            border: none; border-radius: 14px; color: white; font-weight: 700; width: 100%; cursor: pointer;
+        }
+        .btn-close:active { transform: scale(0.98); background: rgba(255,255,255,0.15); }
+        
+        /* TOAST */
+        .toast { 
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); 
+            background: #18181b; color: white; padding: 14px 24px; border-radius: 14px; 
+            font-weight: 600; font-size: 0.9rem; z-index: 2000; border: 1px solid var(--glass-border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            white-space: nowrap;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.err { border-color: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+        .toast.ok { border-color: rgba(16, 185, 129, 0.3); color: #6ee7b7; }
+        
+        .empty-msg { text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: 0.95rem; }
+        .vote-spin { pointer-events: none; opacity: 0.7; }
+        .vote-spin::after {
+            content: ''; position: absolute; top: 50%; left: 50%; width: 20px; height: 20px;
+            margin: -10px 0 0 -10px; border: 2px solid rgba(255,255,255,0.2); border-top-color: white;
+            border-radius: 50%; animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>KONTES MOTOR PAKCILL_CRT</h1>
+            <!-- Text "Real-time Voting System" DIHAPUS -->
+            
+            <div class="status-container">
+                <div class="status-row">
+                    <span id="statusDot" class="status-dot inactive"></span>
+                    <span id="statusText" class="status-text">NON AKTIF</span>
+                </div>
+                <!-- TIMER DITAMPILKAN DI SINI DENGAN GAYA MENYATU -->
+                <div style="margin-top: 8px; text-align: center;">
+                    <div class="timer-label">Sisa Waktu</div>
+                    <div id="timerDisplay" class="timer-display">--:--:--</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('vote')">Vote</button>
+            <button class="tab-btn" onclick="switchTab('leaderboard')">Leaderboard</button>
+            <button class="tab-btn" onclick="switchTab('admin')">Admin</button>
+        </div>
+
+        <div id="panel-vote" class="panel active">
+            <div id="battleList" class="battle-list"></div>
+        </div>
+
+        <div id="panel-leaderboard" class="panel">
+            <div id="lbList"></div>
+        </div>
+
+        <div id="panel-admin" class="panel">
+            <div id="pinScreen" class="admin-panel" style="text-align:center;">
+                <h2 style="font-size:1.3rem; margin-bottom:8px;">🔒 Admin Access</h2>
+                <p style="font-size:0.85rem; color:var(--text-muted);">Masukkan PIN 6 Digit</p>
+                <div class="pin-grid">
+                    <input type="password" maxlength="1" class="pin-inp" onkeyup="movePin(this,0)">
+                    <input type="password" maxlength="1" class="pin-inp" onkeyup="movePin(this,1)">
+                    <input type="password" maxlength="1" class="pin-inp" onkeyup="movePin(this,2)">
+                    <input type="password" maxlength="1" class="pin-inp" onkeyup="movePin(this,3)">
+                    <input type="password" maxlength="1" class="pin-inp" onkeyup="movePin(this,4)">
+                    <input type="password" maxlength="1" class="pin-inp" onkeyup="movePin(this,5)">
+                </div>
+                <p id="pinErr" style="color:var(--danger); display:none; font-size:0.85rem;">PIN Salah!</p>
+            </div>
+            <div id="adminContent" class="admin-panel" style="display:none;">
+                <h2 style="margin-bottom:20px; font-size:1.2rem;">Dashboard Admin</h2>
+                <div class="form-group"><label class="form-label">Durasi (Menit)</label><input type="number" id="inpDur" value="10" class="form-input"></div>
+                <div class="form-group"><label class="form-label">Judul Battle</label><input type="text" id="inpTitle" placeholder="Contoh: Matic Terkeren" class="form-input"></div>
+                <div class="form-group">
+                    <label class="form-label">Foto</label>
+                    <input type="file" id="inpFile" accept="image/*" onchange="previewImg()" class="form-input" style="padding:10px;">
+                    <img id="imgPrev" style="width:80px; height:80px; object-fit:cover; border-radius:12px; margin-top:10px; display:none;">
+                </div>
+                <div class="form-group"><label class="form-label">Pilihan (pisah koma)</label><input type="text" id="inpOpts" placeholder="Aerox, Vario, Beat" class="form-input"></div>
+                <button class="btn btn-success" onclick="addBattle()"> Tambah & Mulai Battle</button>
+                <hr style="border-color:var(--glass-border); margin:20px 0;">
+                <button class="btn btn-danger" onclick="resetAll()">️ Reset Semua Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GLOBAL WINNER -->
+    <div id="modWinner" class="modal-overlay">
+        <div class="modal-card">
+            <span class="modal-icon">🏆</span>
+            <div class="modal-title" style="color:var(--accent);">CONGRATULATIONS!</div>
+            <img id="wPhoto" class="modal-img" src="" alt="">
+            <div class="modal-sub">JUARA BATTLE TERBARU</div>
+            <div id="wName" class="modal-winner-name">-</div>
+            <div id="wScore" class="modal-winner-score">0 SUARA</div>
+            <button class="btn-close" onclick="closeMod('modWinner')">Tutup</button>
+        </div>
+    </div>
+
+    <!-- POPUP SUDAH SELESAI -->
+    <div id="modFinished" class="modal-overlay">
+        <div class="modal-card" style="border-color:rgba(239,68,68,0.3);">
+            <span class="modal-icon">⛔</span>
+            <div class="modal-title" style="color:var(--danger);">SUDAH SELESAI</div>
+            <div id="fBattle" class="modal-sub" style="font-size:1rem; color:white; margin-bottom:16px;">-</div>
+            <div class="modal-sub" style="text-transform:uppercase; letter-spacing:1px; font-weight:700; color:var(--accent);">PEMENANG</div>
+            <div id="fName" class="modal-winner-name">-</div>
+            <div id="fScore" class="modal-winner-score">0 SUARA</div>
+            <button class="btn-close" onclick="closeMod('modFinished')">Tutup</button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Notifikasi</div>
+
+    <script>
+        const DB = 'https://kingdam-af188-default-rtdb.asia-southeast1.firebasedatabase.app';
+        const PATH = '/pakcill_crt_v8';
+        const KEY = 'pakcill_crt_data';
+        
+        let state = { adminPin: "123456", battles: [] };
+        let voting = false;
+        
+        // --- PERSISTENCE ---
+        function loadState() {
+            try { const s = localStorage.getItem(KEY); if(s) state = {...state, ...JSON.parse(s)}; } catch(e){}
+        }
+        function saveState() {
+            try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+        }
+        
+        const getDevId = () => {
+            let d = localStorage.getItem('dev_id');
+            if(!d) { d='d_'+Math.random().toString(36).substr(2,9)+Date.now(); localStorage.setItem('dev_id',d); }
+            return d;
+        };
+        const DEV = getDevId();
+        let myVotes = JSON.parse(localStorage.getItem(`v_${DEV}`)||'{}');
+
+        function previewImg() {
+            const f = document.getElementById('inpFile').files[0];
+            const p = document.getElementById('imgPrev');
+            if(f) {
+                const r = new FileReader();
+                r.onload = e => {
+                    const img = new Image(); img.src=e.target.result;
+                    img.onload = () => {
+                        const c=document.createElement('canvas'), x=c.getContext('2d');
+                        let w=img.width, h=img.height, m=800;
+                        if(w>h){if(w>m){h*=m/w;w=m;}}else{if(h>m){w*=m/h;h=m;}}
+                        c.width=w;c.height=h;x.drawImage(img,0,0,w,h);
+                        const url=c.toDataURL('image/jpeg',0.7);
+                        p.src=url;p.style.display='block';p.dataset.c=url;
+                    }
+                }; r.readAsDataURL(f);
+            }
+        }
+
+        async function fetchT(url, opt={}, t=5000) {
+            const ac=new AbortController(), id=setTimeout(()=>ac.abort(),t);
+            try { const r=await fetch(url,{...opt,signal:ac.signal}); clearTimeout(id); return r; }
+            catch(e) { clearTimeout(id); throw e; }
+        }
+
+        async function syncData() {
+            try {
+                const r = await fetchT(`${DB}${PATH}.json`);
+                if(!r.ok) throw new Error('fail');
+                const d = await r.json();
+                if(d && Array.isArray(d.battles)) {
+                    d.battles.forEach(sb => {
+                        const lb = state.battles.find(b=>b.id===sb.id);
+                        if(lb) {
+                            sb.options.forEach((so,i)=>{ if(lb.options[i]) { lb.options[i].votes=so.votes; updDOM(lb.id,i,so.votes); }});
+                            lb.endTime = sb.endTime;
+                        } else state.battles.push(sb);
+                    });
+                    saveState();
+                }
+            } catch(e) { console.warn('Sync fail, using local'); }
+            updateStatus(); // Update timer & status text
+            renderLB();
+        }
+
+        async function pushData(obj) {
+            if(obj.battles) {
+                obj.battles.forEach(nb=>{
+                    const ex=state.battles.find(b=>b.id===nb.id);
+                    if(ex) Object.assign(ex,nb); else state.battles.push(nb);
+                });
+            }
+            saveState();
+            try { await fetchT(`${DB}${PATH}.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)}); }
+            catch(e) { toast('Offline: Data tersimpan lokal', true); }
+        }
+
+        function updDOM(bid, oi, nv) {
+            const el = document.querySelector(`[data-b="${bid}"][data-o="${oi}"]`);
+            if(!el) return;
+            const b = state.battles.find(x=>x.id===bid);
+            if(!b) return;
+            const tot = b.options.reduce((a,x)=>a+(parseInt(x.votes)||0),0);
+            const pct = tot===0?0:((nv/tot)*100).toFixed(1);
+            const cnt = el.querySelector('.opt-row span:last-child');
+            const bar = el.querySelector('.progress-bar');
+            if(cnt) cnt.textContent=`${nv} (${pct}%)`;
+            if(bar) bar.style.width=`${pct}%`;
+        }
+
+        function findWin(b) {
+            if(!b||!b.options) return null;
+            let mx=-1, w=null;
+            b.options.forEach(o=>{ if(o.votes>mx){mx=o.votes;w=o;} });
+            return w&&w.votes>0?w:null;
+        }
+
+        function isEnd(b) { return !b.endTime || b.endTime===0 || Date.now()>=b.endTime; }
+
+        function showFin(bid) {
+            const b=state.battles.find(x=>x.id===bid); if(!b) return;
+            const w=findWin(b);
+            document.getElementById('fBattle').textContent=b.title;
+            document.getElementById('fName').textContent=w?w.name:"Tidak Ada Pemenang";
+            document.getElementById('fScore').textContent=w?`${w.votes} SUARA`:"0 SUARA";
+            openMod('modFinished');
+        }
+
+        async function vote(bid, oi) {
+            if(voting) return;
+            const b=state.battles.find(x=>x.id===bid); if(!b) return;
+            if(isEnd(b)) { showFin(bid); return; }
+            if(myVotes[bid]!==undefined) return toast('Anda sudah vote!', true);
+
+            voting=true;
+            const el=document.querySelector(`[data-b="${bid}"][data-o="${oi}"]`);
+            if(el) el.classList.add('vote-spin');
+
+            try {
+                b.options[oi].votes++;
+                myVotes[bid]=oi;
+                localStorage.setItem(`v_${DEV}`,JSON.stringify(myVotes));
+                saveState();
+                
+                if(el) {
+                    el.classList.remove('vote-spin');
+                    el.classList.add('user-voted','disabled');
+                    const ck=el.querySelector('.check-mark');
+                    if(ck) ck.style.transform='translateY(-50%) scale(1)';
+                }
+                b.options.forEach((_,i)=>updDOM(bid,i,b.options[i].votes));
+                toast('Vote tercatat! ✅', false, 'ok');
+
+                const up=`${PATH}/battles/${bid}/options/${oi}/votes`;
+                const r=await fetchT(`${DB}${up}.json`);
+                if(!r.ok) throw new Error('net');
+                const cv=await r.json();
+                const nv=(cv||0)+1;
+                const ur=await fetchT(`${DB}${up}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(nv)});
+                if(!ur.ok) throw new Error('upd');
+            } catch(e) {
+                b.options[oi].votes--;
+                delete myVotes[bid];
+                localStorage.setItem(`v_${DEV}`,JSON.stringify(myVotes));
+                saveState();
+                if(el) {
+                    el.classList.remove('vote-spin','user-voted','disabled');
+                    const ck=el.querySelector('.check-mark');
+                    if(ck) ck.style.transform='translateY(-50%) scale(0)';
+                }
+                b.options.forEach((_,i)=>updDOM(bid,i,b.options[i].votes));
+                toast('Gagal koneksi', true, 'err');
+            } finally { voting=false; if(el) el.classList.remove('vote-spin'); }
+        }
+
+        function renderBattles() {
+            const list=document.getElementById('battleList');
+            const bs=Array.isArray(state.battles)?state.battles:[];
+            if(!bs.length) { list.innerHTML='<div class="empty-msg">Belum ada battle.</div>'; return; }
+            
+            let h='';
+            bs.forEach(b=>{
+                const tot=b.options.reduce((a,x)=>a+(parseInt(x.votes)||0),0);
+                const hv=myVotes[b.id]!==undefined;
+                const act=!isEnd(b);
+                
+                let oh='';
+                b.options.forEach((o,i)=>{
+                    const pct=tot===0?0:((o.votes/tot)*100).toFixed(1);
+                    const mv=myVotes[b.id]===i;
+                    let cl='option';
+                    if(hv||!act) cl+=' disabled';
+                    if(mv) cl+=' user-voted';
+                    oh+=`<div class="${cl}" data-b="${b.id}" data-o="${i}" onclick="vote('${b.id}',${i})">
+                        <div class="check-mark">✓</div>
+                        <div class="opt-row"><span>${o.name}</span><span>${o.votes} (${pct}%)</span></div>
+                        <div class="progress-track"><div class="progress-bar" style="width:${pct}%"></div></div>
+                    </div>`;
+                });
+
+                const st=act?'AKTIF':'SELESAI';
+                const sc=act?'badge-live':'badge-end';
+                
+                let wh='';
+                if(!act) {
+                    const w=findWin(b);
+                    if(w) wh=`<div class="winner-box"><div class="w-icon"></div><div class="w-info"><div class="w-label">Pemenang</div><div class="w-name">${w.name}</div><div class="w-count">${w.votes} Suara</div></div></div>`;
+                    else wh=`<div class="winner-box" style="justify-content:center;opacity:0.6;"><div class="w-label" style="color:var(--text-muted)">Tidak ada vote</div></div>`;
+                }
+
+                h+=`<div class="card"><div class="card-img-wrap"><img src="${b.img}" class="card-img" onerror="this.src='https://via.placeholder.com/400x220/18181b/666?text=No+Image'"></div><div class="card-body"><div class="card-header"><div class="card-title">${b.title}</div><div class="card-badge ${sc}">${st}</div></div>${oh}${wh}</div></div>`;
+            });
+            list.innerHTML=h;
+        }
+
+        function renderLB() {
+            const list=document.getElementById('lbList');
+            const bs=Array.isArray(state.battles)?state.battles:[];
+            let opts=[];
+            bs.forEach(b=>{
+                if(b.endTime && b.endTime>0 && Date.now()>=b.endTime) {
+                    b.options.forEach(o=>{ if(o.votes>0) opts.push({name:o.name,votes:o.votes,title:b.title,img:b.img}); });
+                }
+            });
+            opts.sort((a,b)=>b.votes-a.votes);
+            
+            if(!opts.length) { list.innerHTML='<div class="empty-msg">Belum ada pemenang permanen.</div>'; return; }
+            
+            let h='';
+            opts.forEach((it,i)=>{
+                const rk=i+1;
+                let rc='lb-rank';
+                if(rk===1) rc+=' r1'; else if(rk===2) rc+=' r2'; else if(rk===3) rc+=' r3';
+                h+=`<div class="lb-item"><div class="${rc}">${rk}</div><img src="${it.img}" class="lb-thumb" onerror="this.src='https://via.placeholder.com/50x50/18181b/666?text=?'"><div class="lb-data"><div class="lb-title">${it.name}</div><div class="lb-sub">${it.title}</div></div><div class="lb-score">${it.votes}</div></div>`;
+            });
+            list.innerHTML=h;
+        }
+
+        // FUNGSI UPDATE STATUS & TIMER
+        function updateStatus() {
+            const dot=document.getElementById('statusDot');
+            const txt=document.getElementById('statusText');
+            const timerEl=document.getElementById('timerDisplay');
+            const now=Date.now();
+            
+            // Cari battle aktif terdekat
+            const activeBattles = state.battles.filter(b => b.endTime && b.endTime > now);
+            
+            if(activeBattles.length > 0) {
+                // ADA BATTLE AKTIF
+                dot.className='status-dot active';
+                txt.textContent='AKTIF';
+                
+                // Ambil battle dengan endTime paling dekat
+                const nextBattle = activeBattles.sort((a,b) => a.endTime - b.endTime)[0];
+                const diff = nextBattle.endTime - now;
+                
+                const h = Math.floor(diff / 3600000);
+                const m = Math.floor((diff % 3600000) / 60000);
+                const s = Math.floor((diff % 60000) / 1000);
+                
+                // Format waktu agar selalu 2 digit
+                timerEl.textContent = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                
+                // Cek winner global untuk battle yang baru saja selesai (dalam 3 detik terakhir)
+                state.battles.forEach(b=>{
+                    if(b.endTime && b.endTime<=now && b.endTime>(now-3000) && !window[`sw_${b.id}`]) {
+                        window[`sw_${b.id}`]=true;
+                        const w=findWin(b);
+                        if(w) {
+                            document.getElementById('wPhoto').src=b.img;
+                            document.getElementById('wName').textContent=w.name;
+                            document.getElementById('wScore').textContent=`${w.votes} SUARA`;
+                            openMod('modWinner');
+                            confetti();
+                        }
+                    }
+                });
+
+            } else {
+                // TIDAK ADA BATTLE AKTIF
+                dot.className='status-dot inactive';
+                txt.textContent='NON AKTIF';
+                timerEl.textContent = '--:--:--';
+            }
+        }
+
+        function movePin(el,idx) {
+            if(el.value.length===1) {
+                const ins=document.querySelectorAll('.pin-inp');
+                if(idx<5) ins[idx+1].focus(); else checkPin();
+            }
+        }
+        function checkPin() {
+            const ins=document.querySelectorAll('.pin-inp');
+            let p=''; ins.forEach(i=>p+=i.value);
+            if(p===state.adminPin) {
+                document.getElementById('pinScreen').style.display='none';
+                document.getElementById('adminContent').style.display='block';
+            } else {
+                document.getElementById('pinErr').style.display='block';
+                setTimeout(()=>{ document.getElementById('pinErr').style.display='none'; ins.forEach(i=>i.value=''); ins[0].focus(); },1000);
+            }
+        }
+
+        async function addBattle() {
+            const t=document.getElementById('inpTitle').value;
+            const o=document.getElementById('inpOpts').value;
+            const d=parseInt(document.getElementById('inpDur').value);
+            const pv=document.getElementById('imgPrev');
+            if(!t||!o||!d) return alert('Isi semua field!');
+            
+            let img='https://via.placeholder.com/400x220/18181b/666?text='+encodeURIComponent(t);
+            if(pv.dataset.c) img=pv.dataset.c;
+            
+            const opts=o.split(',').map(s=>s.trim()).filter(s=>s).map(n=>({name:n,votes:0}));
+            const nb={id:'b_'+Date.now(), title:t, img, options:opts, endTime:Date.now()+(d*60000)};
+            
+            if(!Array.isArray(state.battles)) state.battles=[];
+            state.battles.push(nb);
+            await pushData({battles:[nb]});
+            renderBattles();
+            toast(`"${t}" dimulai! ⏱️`, false, 'ok');
+            
+            document.getElementById('inpTitle').value='';
+            document.getElementById('inpOpts').value='';
+            document.getElementById('inpFile').value='';
+            pv.style.display='none'; delete pv.dataset.c;
+        }
+
+        async function resetAll() {
+            if(confirm('Hapus SEMUA data termasuk leaderboard?')) {
+                await pushData({battles:[]});
+                localStorage.removeItem(KEY);
+                location.reload();
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('panel-'+tab).classList.add('active');
+            if(tab==='leaderboard') renderLB();
+            if(tab==='vote') renderBattles();
+        }
+
+        function toast(msg, err=false, cls='') {
+            const t=document.getElementById('toast');
+            t.textContent=msg; t.className='toast show'+(cls?' '+cls:(err?' err':' ok'));
+            setTimeout(()=>t.classList.remove('show'),3000);
+        }
+
+        function openMod(id) { document.getElementById(id).classList.add('show'); }
+        function closeMod(id) { document.getElementById(id).classList.remove('show'); }
+
+        function confetti() {
+            const cols=['#f59e0b','#6366f1','#ec4899','#10b981'];
+            for(let i=0;i<60;i++) {
+                const d=document.createElement('div');
+                d.style.cssText=`position:fixed;left:${Math.random()*100}vw;top:-10px;width:8px;height:8px;background:${cols[Math.floor(Math.random()*cols.length)]};z-index:3000;border-radius:2px;transition:top 3s ease-in,transform 3s linear;`;
+                document.body.appendChild(d);
+                setTimeout(()=>{d.style.top='110vh';d.style.transform=`rotate(${Math.random()*720}deg)`;},50);
+            }
+        }
+
+        // INIT
+        loadState();
+        renderBattles();
+        updateStatus(); // Panggil sekali di awal agar timer langsung muncul
+        setInterval(syncData, 2000);
+        setInterval(updateStatus, 1000); // Update timer setiap detik agar smooth
+        syncData();
+    </script>
+</body>
+</html>
